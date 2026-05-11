@@ -9,8 +9,7 @@ __pycache__/
 # IDE
 .idea/
 
-# Results folder (if you don't want to upload benchmarking results)
-EVOLOPY/
+# Results fold
 
 # Jupyter notebooks checkpoints
 .ipynb_checkpoints/
