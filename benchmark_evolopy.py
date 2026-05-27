@@ -108,7 +108,3 @@ if __name__ == '__main__':
 #     args = product(algnames, fids, iids, dims)
 #
 #     runParallelFunction(run_optimizer, args)
-fids = [1]
-algnames = ['PSO', 'GWO']
-iids = [1]
-dims = [2]
