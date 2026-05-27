@@ -124,5 +124,9 @@ def GWO(objf, lb, ub, dim, SearchAgents_no, Max_iter):
 
                 Positions[i, j] = (X1 + X2 + X3) / 3  # Equation (3.7)
 
-        Convergence_curve[l] = Alpha_score
+            Convergence_curve[l] = Alpha_score
 
+        s.best = Alpha_score
+        s.bestIndividual = Alpha_pos.copy()
+        s.convergence = Convergence_curve
+        return s

@@ -1,15 +1,10 @@
-""" Sine Cosine OPtimization Algorithm """
-
 import random
 import numpy
 import math
 from solution import solution
 import time
 
-
 def SCA(objf, lb, ub, dim, SearchAgents_no, Max_iter):
-
-    # destination_pos
     Dest_pos = numpy.zeros(dim)
     Dest_score = float("inf")
 
@@ -18,7 +13,6 @@ def SCA(objf, lb, ub, dim, SearchAgents_no, Max_iter):
     if not isinstance(ub, list):
         ub = [ub] * dim
 
-    # Initialize the positions of search agents
     Positions = numpy.zeros((SearchAgents_no, dim))
     for i in range(dim):
         Positions[:, i] = (
@@ -28,48 +22,35 @@ def SCA(objf, lb, ub, dim, SearchAgents_no, Max_iter):
     Convergence_curve = numpy.zeros(Max_iter)
     s = solution()
 
-    # Loop counter
-
-    # Main loop
-    for l in range(0, Max_iter):
-        for i in range(0, SearchAgents_no):
-
-            # Return back the search agents that go beyond the boundaries of the search space
+    for l in range(Max_iter):
+        for i in range(SearchAgents_no):
             for j in range(dim):
                 Positions[i, j] = numpy.clip(Positions[i, j], lb[j], ub[j])
-
-            # Calculate objective function for each search agent
             fitness = objf(Positions[i, :])
-
             if fitness < Dest_score:
-                Dest_score = fitness  # Update Dest_Score
+                Dest_score = fitness
                 Dest_pos = Positions[i, :].copy()
 
-        # Eq. (3.4)
         a = 2
-        Max_iteration = Max_iter
-        r1 = a - l * ((a) / Max_iteration)  # r1 decreases linearly from a to 0
+        r1 = a - l * (a / Max_iter)   # <-- исправлено: было Max_iteration
 
-        # Update the Position of search agents
-        for i in range(0, SearchAgents_no):
-            for j in range(0, dim):
-
-                # Update r2, r3, and r4 for Eq. (3.3)
+        for i in range(SearchAgents_no):
+            for j in range(dim):
                 r2 = (2 * numpy.pi) * random.random()
                 r3 = 2 * random.random()
                 r4 = random.random()
-
-                # Eq. (3.3)
-                if r4 < (0.5):
-                    # Eq. (3.1)
+                if r4 < 0.5:
                     Positions[i, j] = Positions[i, j] + (
                         r1 * numpy.sin(r2) * abs(r3 * Dest_pos[j] - Positions[i, j])
                     )
                 else:
-                    # Eq. (3.2)
                     Positions[i, j] = Positions[i, j] + (
                         r1 * numpy.cos(r2) * abs(r3 * Dest_pos[j] - Positions[i, j])
                     )
 
         Convergence_curve[l] = Dest_score
 
+    s.best = Dest_score
+    s.bestIndividual = Dest_pos
+    s.convergence = Convergence_curve
+    return s

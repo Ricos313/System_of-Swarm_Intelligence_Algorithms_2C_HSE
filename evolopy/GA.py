@@ -193,37 +193,15 @@ def rouletteWheelSelectionId(scores, popSize):
 
 
 def crossover(individualLength, parent1, parent2):
-    """
-    The crossover operator of a two individuals
-
-    Parameters
-    ----------
-    individualLength: int
-        The maximum index of the crossover
-    parent1 : list
-        The first parent individual of the pair
-    parent2 : list
-        The second parent individual of the pair
-
-    Returns
-    -------
-    list
-        offspring1: The first updated parent individual of the pair
-    list
-        offspring2: The second updated parent individual of the pair
-    """
-
-    # The point at which crossover takes place between two parents.
+    parent1 = parent1.ravel()
+    parent2 = parent2.ravel()
     crossover_point = random.randint(0, individualLength - 1)
-    # The new offspring will have its first half of its genes taken from the first parent and second half of its genes taken from the second parent.
     offspring1 = numpy.concatenate(
         [parent1[0:crossover_point], parent2[crossover_point:]]
     )
-    # The new offspring will have its first half of its genes taken from the second parent and second half of its genes taken from the first parent.
     offspring2 = numpy.concatenate(
         [parent2[0:crossover_point], parent1[crossover_point:]]
     )
-
     return offspring1, offspring2
 
 
@@ -347,36 +325,13 @@ def sortPopulation(population, scores):
     return population, scores
 
 
+# ... все вспомогательные функции остаются без изменений ...
+# меняется только конец функции GA:
+
 def GA(objf, lb, ub, dim, popSize, iters):
-
-    """
-    This is the main method which implements GA
-
-    Parameters
-    ----------
-    objf : function
-        The objective function selected
-    lb: list
-        lower bound limit list
-    ub: list
-        Upper bound limit list
-    dim: int
-        The dimension of the indivisual
-    popSize: int
-        Number of chrmosomes in a population
-    iters: int
-        Number of iterations / generations of GA
-
-    Returns
-    -------
-    obj
-        s: The solution obtained from running the algorithm
-    """
-
-    cp = 1  # crossover Probability
-    mp = 0.01  # Mutation Probability
+    cp = 1
+    mp = 0.01
     keep = 2
-    # elitism parameter: how many of the best individuals to keep from one generation to the next
 
     s = solution()
 
@@ -394,23 +349,17 @@ def GA(objf, lb, ub, dim, popSize, iters):
         ga[:, i] = numpy.random.uniform(0, 1, popSize) * (ub[i] - lb[i]) + lb[i]
     convergence_curve = numpy.zeros(iters)
 
-
     for l in range(iters):
-
-        # crossover
         ga = crossoverPopulaton(ga, scores, popSize, cp, keep)
-
-        # mutation
         mutatePopulaton(ga, popSize, mp, keep, lb, ub)
-
         ga = clearDups(ga, lb, ub)
-
         scores = calculateCost(objf, ga, popSize, lb, ub)
-
         bestScore = min(scores)
-
-        # Sort from best to worst
         ga, scores = sortPopulation(ga, scores)
-
         convergence_curve[l] = bestScore
 
+    # добавляем:
+    s.best = bestScore
+    s.bestIndividual = ga[0, :].copy()   # лучший после сортировки
+    s.convergence = convergence_curve
+    return s
